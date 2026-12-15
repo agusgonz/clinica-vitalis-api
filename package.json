@@ -1,0 +1,66 @@
+{
+  "name": "clinica-vitalis-api",
+  "version": "1.0.0",
+  "description": "Healthcare & EHR REST API built with Node.js, Express, and MongoDB",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.6.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js",
+    "seed": "node src/scripts/seed.js",
+    "seed:admin": "node src/scripts/seed.js",
+    "seed:demo": "node src/scripts/seedDemo.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --detectOpenHandles --forceExit",
+    "test:aws": "node --experimental-vm-modules node_modules/jest/bin/jest.js tests/health.test.js tests/aws-deploy.test.js --detectOpenHandles",
+    "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage --forceExit",
+    "docker:db:up": "docker compose up -d mongodb",
+    "docker:db:down": "docker compose down"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "mongodb",
+    "mongoose",
+    "rest-api",
+    "healthcare",
+    "ehr",
+    "zod",
+    "openapi",
+    "jwt",
+    "rbac"
+  ],
+  "author": "agusgonz",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
+    "firebase-admin": "^14.5.0",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.9.5",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/jsonwebtoken": "^9.0.10",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "jest": "^29.7.0",
+    "prettier": "^3.10.3",
+    "supertest": "^7.0.0"
+  }
+}

@@ -1,0 +1,2519 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Clínica Vitalis REST API",
+    "version": "1.0.0",
+    "description": "Official backend API documentation for the comprehensive appointment and electronic health record management system of Clínica Vitalis."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Local development server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "ApiResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "success"
+          },
+          "statusCode": {
+            "type": "integer",
+            "example": 200
+          },
+          "message": {
+            "type": "string",
+            "example": "Operation successful"
+          },
+          "data": {
+            "type": "object",
+            "nullable": true
+          },
+          "meta": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "fail",
+              "error"
+            ],
+            "example": "fail"
+          },
+          "statusCode": {
+            "type": "integer",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "example": "Validation error in submitted data"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef7880"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "patient@vitalis.com"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "patient",
+              "admin",
+              "practitioner"
+            ],
+            "example": "patient"
+          },
+          "profileId": {
+            "type": "string",
+            "nullable": true,
+            "example": "65b0c79f12ab34cd56ef7890"
+          },
+          "profileModel": {
+            "type": "string",
+            "enum": [
+              "Patient",
+              "Practitioner",
+              "Admin"
+            ],
+            "nullable": true,
+            "example": "Patient"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "fcmTokens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FcmToken"
+            }
+          }
+        }
+      },
+      "FcmToken": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "example": "fcm_device_token_example_123456"
+          },
+          "device": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios",
+              "web",
+              "unknown"
+            ],
+            "default": "unknown",
+            "example": "android"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-11T22:00:00.000Z"
+          }
+        }
+      },
+      "Patient": {
+        "type": "object",
+        "required": [
+          "dni",
+          "firstName",
+          "lastName",
+          "birthDate",
+          "gender"
+        ],
+        "properties": {
+          "_id": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef7890"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true,
+            "example": "65b0c79f12ab34cd56ef7880"
+          },
+          "dni": {
+            "type": "string",
+            "example": "12345678"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "Carlos"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Santoro"
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date",
+            "example": "1985-04-20"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "M",
+              "F",
+              "OTHER"
+            ],
+            "example": "M"
+          },
+          "phone": {
+            "type": "string",
+            "example": "2614445566"
+          },
+          "address": {
+            "type": "string",
+            "example": "Av. San Martín 1234, Mendoza"
+          }
+        }
+      },
+      "Practitioner": {
+        "type": "object",
+        "required": [
+          "licenseNumber",
+          "firstName",
+          "lastName",
+          "specialties"
+        ],
+        "properties": {
+          "_id": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef7891"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true,
+            "example": "65b0c79f12ab34cd56ef7881"
+          },
+          "licenseNumber": {
+            "type": "string",
+            "example": "MN-45678"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "René"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Favaloro"
+          },
+          "specialties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "Cardiology",
+              "Cardiovascular Surgery"
+            ]
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "Schedule": {
+        "type": "object",
+        "required": [
+          "dayOfWeek",
+          "startTime",
+          "endTime",
+          "office"
+        ],
+        "properties": {
+          "_id": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef7895"
+          },
+          "practitionerId": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef7891"
+          },
+          "dayOfWeek": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "0: Sunday to 6: Saturday",
+            "example": 1
+          },
+          "startTime": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "endTime": {
+            "type": "string",
+            "example": "12:00"
+          },
+          "slotDurationMinutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 240,
+            "default": 30,
+            "example": 30
+          },
+          "office": {
+            "type": "string",
+            "example": "Office 101"
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true,
+            "example": true
+          }
+        }
+      },
+      "Appointment": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef7892"
+          },
+          "patientId": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef7890"
+          },
+          "practitionerId": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef7891"
+          },
+          "specialty": {
+            "type": "string",
+            "example": "Cardiology"
+          },
+          "office": {
+            "type": "string",
+            "example": "Office 101"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-09"
+          },
+          "startTime": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "endTime": {
+            "type": "string",
+            "example": "08:30"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "booked",
+              "cancelled",
+              "attended"
+            ],
+            "example": "booked"
+          }
+        }
+      },
+      "FormVitals": {
+        "type": "object",
+        "required": [
+          "systolicBP",
+          "diastolicBP",
+          "weight",
+          "temperature"
+        ],
+        "properties": {
+          "systolicBP": {
+            "type": "number",
+            "minimum": 40,
+            "maximum": 300,
+            "description": "Systolic blood pressure (mmHg)",
+            "example": 120
+          },
+          "diastolicBP": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 200,
+            "description": "Diastolic blood pressure (mmHg)",
+            "example": 80
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 500,
+            "description": "Body weight (kg)",
+            "example": 74.5
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 45,
+            "description": "Body temperature (°C)",
+            "example": 36.6
+          }
+        }
+      },
+      "FormSoap": {
+        "type": "object",
+        "required": [
+          "subjective",
+          "objective",
+          "assessment",
+          "plan"
+        ],
+        "properties": {
+          "subjective": {
+            "type": "string",
+            "description": "Patient anamnesis and subjective narrative (S)",
+            "example": "Patient reports mild frontal headache of 48 hours duration."
+          },
+          "objective": {
+            "type": "string",
+            "description": "Physical examination findings and objective signs (O)",
+            "example": "Alert patient, normotensive, no meningeal signs or focal neurological deficits."
+          },
+          "assessment": {
+            "type": "string",
+            "description": "Diagnostic evaluation and clinical judgment (A)",
+            "example": "Primary tension-type headache."
+          },
+          "plan": {
+            "type": "string",
+            "description": "Therapeutic plan, instructions, and medical prescriptions (P)",
+            "example": "Acetaminophen 500mg every 8h as needed for pain, follow-up in 7 days."
+          }
+        }
+      },
+      "Encounter": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef7899"
+          },
+          "appointmentId": {
+            "type": "string",
+            "nullable": true,
+            "example": "65b0c79f12ab34cd56ef7892"
+          },
+          "patientId": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef7890"
+          },
+          "practitionerId": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef7891"
+          },
+          "reasonForVisit": {
+            "type": "string",
+            "example": "Annual routine checkup"
+          },
+          "vitals": {
+            "$ref": "#/components/schemas/FormVitals"
+          },
+          "soap": {
+            "$ref": "#/components/schemas/FormSoap"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MedicalProblem": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef789a"
+          },
+          "patientId": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef7890"
+          },
+          "practitionerId": {
+            "type": "string",
+            "example": "65b0c79f12ab34cd56ef7891"
+          },
+          "encounterId": {
+            "type": "string",
+            "nullable": true,
+            "example": "65b0c79f12ab34cd56ef7899"
+          },
+          "title": {
+            "type": "string",
+            "example": "Primary Arterial Hypertension"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "acute",
+              "chronic",
+              "history"
+            ],
+            "example": "chronic"
+          },
+          "diagnosisDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "Verify backend and database health status",
+        "description": "Returns operational service information, uptime, and MongoDB connection status.",
+        "responses": {
+          "200": {
+            "description": "Operational and healthy service"
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Autonomous patient registration",
+        "description": "Registers a new patient validating national identity (DNI) and generates secure credentials with JWT tokens.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password",
+                  "dni",
+                  "firstName",
+                  "lastName",
+                  "birthDate",
+                  "gender"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "patient@vitalis.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "example": "Secret123!"
+                  },
+                  "dni": {
+                    "type": "string",
+                    "example": "12345678"
+                  },
+                  "firstName": {
+                    "type": "string",
+                    "example": "Juan"
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "example": "Pérez"
+                  },
+                  "birthDate": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "1990-05-15"
+                  },
+                  "gender": {
+                    "type": "string",
+                    "enum": [
+                      "M",
+                      "F",
+                      "OTHER"
+                    ],
+                    "example": "M"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "2615551234"
+                  },
+                  "address": {
+                    "type": "string",
+                    "example": "San Martín 456, Mendoza"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Patient registered successfully"
+          },
+          "400": {
+            "description": "Invalid input data"
+          },
+          "409": {
+            "description": "Conflict: email or DNI already registered"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "User login",
+        "description": "Validates login credentials and issues an Access Token (15-30m) and Refresh Token pair.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "patient@vitalis.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "Secret123!"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful login with token pair"
+          },
+          "400": {
+            "description": "Invalid input data"
+          },
+          "401": {
+            "description": "Invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Session token renewal",
+        "description": "Issues a new Access Token through atomic rotation of a valid Refresh Token.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "refreshToken"
+                ],
+                "properties": {
+                  "refreshToken": {
+                    "type": "string",
+                    "example": "eyJhbGciOi..."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tokens renewed successfully"
+          },
+          "400": {
+            "description": "Missing refresh token or invalid format"
+          },
+          "401": {
+            "description": "Revoked or expired Refresh Token"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "User logout",
+        "description": "Invalidates and revokes the Refresh Token in the database (sent in body or via x-refresh-token header) and optionally detaches the provided FCM device token from the user.",
+        "parameters": [
+          {
+            "name": "x-refresh-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Alternative Refresh Token sent via HTTP header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": {
+                    "type": "string",
+                    "example": "eyJhbGciOi..."
+                  },
+                  "fcmToken": {
+                    "type": "string",
+                    "description": "Optional FCM device token to unlink from the user session on logout",
+                    "example": "dX9k2fExampleFcmToken1234567890"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Session closed successfully"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Get authenticated user profile",
+        "description": "Returns the current session user data and associated profile, protected against IDOR.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User and profile data"
+          },
+          "401": {
+            "description": "Unauthorized or missing/expired token"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      }
+    },
+    "/patients": {
+      "post": {
+        "tags": [
+          "Patients"
+        ],
+        "summary": "Manual patient registry entry",
+        "description": "Allows administrative staff to register a new patient in the clinical registry.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "dni",
+                  "firstName",
+                  "lastName",
+                  "birthDate",
+                  "gender"
+                ],
+                "properties": {
+                  "dni": {
+                    "type": "string",
+                    "example": "12345678"
+                  },
+                  "firstName": {
+                    "type": "string",
+                    "example": "Carlos"
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "example": "Santoro"
+                  },
+                  "birthDate": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "1985-04-20"
+                  },
+                  "gender": {
+                    "type": "string",
+                    "enum": [
+                      "M",
+                      "F",
+                      "OTHER"
+                    ],
+                    "example": "M"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "2614445566"
+                  },
+                  "address": {
+                    "type": "string",
+                    "example": "Av. San Martín 1234, Mendoza"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Patient registered successfully"
+          },
+          "400": {
+            "description": "Invalid input data"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: requires administrative role"
+          },
+          "409": {
+            "description": "A patient with the provided DNI already exists"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Patients"
+        ],
+        "summary": "List and search patients with pagination",
+        "description": "Returns the patient registry with search support by DNI, first name, or last name.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search term (DNI, first name, or last name)"
+          },
+          {
+            "name": "dni",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Specific filter by DNI"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "description": "Page number"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            },
+            "description": "Number of records per page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Patient list retrieved successfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: requires administrative or practitioner role"
+          }
+        }
+      }
+    },
+    "/patients/{id}": {
+      "get": {
+        "tags": [
+          "Patients"
+        ],
+        "summary": "Get individual patient demographic record",
+        "description": "Returns complete demographic data for an individual patient by ID.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Patient MongoDB ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Patient record retrieved successfully"
+          },
+          "400": {
+            "description": "Invalid ID format"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access"
+          },
+          "404": {
+            "description": "Patient not found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Patients"
+        ],
+        "summary": "Update patient demographics and contact info",
+        "description": "Allows administrative staff to update patient demographic and contact details.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Patient MongoDB ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "type": "string",
+                    "example": "Carlos Alberto"
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "example": "Santoro"
+                  },
+                  "birthDate": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "1985-04-20"
+                  },
+                  "gender": {
+                    "type": "string",
+                    "enum": [
+                      "M",
+                      "F",
+                      "OTHER"
+                    ],
+                    "example": "M"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "2619998877"
+                  },
+                  "address": {
+                    "type": "string",
+                    "example": "Av. Las Heras 500, Mendoza"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Patient updated successfully"
+          },
+          "400": {
+            "description": "Invalid input data"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: requires administrative role"
+          },
+          "404": {
+            "description": "Patient not found"
+          }
+        }
+      }
+    },
+    "/practitioners": {
+      "post": {
+        "tags": [
+          "Practitioners"
+        ],
+        "summary": "Administrative registration of medical staff",
+        "description": "Registers a new healthcare practitioner with unique license number, specialties, and creates system credentials.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password",
+                  "licenseNumber",
+                  "firstName",
+                  "lastName",
+                  "specialties"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "dr.favaloro@vitalis.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "example": "DoctorPass123!"
+                  },
+                  "licenseNumber": {
+                    "type": "string",
+                    "example": "MN-45678"
+                  },
+                  "firstName": {
+                    "type": "string",
+                    "example": "René"
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "example": "Favaloro"
+                  },
+                  "specialties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "Cardiology",
+                      "Cardiovascular Surgery"
+                    ]
+                  },
+                  "isActive": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Practitioner registered successfully"
+          },
+          "400": {
+            "description": "Invalid input data"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: requires administrative role"
+          },
+          "409": {
+            "description": "Conflict: email or license number already registered"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Practitioners"
+        ],
+        "summary": "Catalog of licensed practitioners",
+        "description": "Returns practitioner list with filters by specialty, name, and active status.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "specialty",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by medical specialty"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search by name, last name, or license number"
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter by active status"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Practitioner list retrieved successfully"
+          },
+          "400": {
+            "description": "Invalid query parameters"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access"
+          }
+        }
+      }
+    },
+    "/practitioners/me/appointments": {
+      "get": {
+        "tags": [
+          "Practitioners",
+          "Appointments"
+        ],
+        "summary": "Get authenticated practitioner's assigned appointments",
+        "description": "Returns appointments assigned to the authenticated practitioner for calendar and schedule views, resolving identity strictly from the JWT token (IDOR protected).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Filter by exact date (YYYY-MM-DD)"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Inclusive start date (YYYY-MM-DD) for weekly/monthly calendar views"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Inclusive end date (YYYY-MM-DD); must be greater than or equal to 'from'"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "booked",
+                "cancelled",
+                "attended"
+              ]
+            },
+            "description": "Optional appointment status filter"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Practitioner appointments retrieved successfully"
+          },
+          "400": {
+            "description": "Invalid query parameters (e.g. invalid date format or from > to)"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: exclusive to practitioner role"
+          },
+          "404": {
+            "description": "Healthcare practitioner profile not found"
+          }
+        }
+      }
+    },
+    "/practitioners/{id}": {
+      "get": {
+        "tags": [
+          "Practitioners"
+        ],
+        "summary": "Get practitioner profile",
+        "description": "Returns practitioner profile and active status configuration by ID.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Practitioner MongoDB ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Practitioner profile retrieved successfully"
+          },
+          "400": {
+            "description": "Invalid ID format"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access"
+          },
+          "404": {
+            "description": "Practitioner not found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Practitioners"
+        ],
+        "summary": "Update practitioner details",
+        "description": "Allows administrative staff to update license number, specialties, or active status of a practitioner.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Practitioner MongoDB ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "licenseNumber": {
+                    "type": "string",
+                    "example": "MN-45679"
+                  },
+                  "firstName": {
+                    "type": "string",
+                    "example": "René G."
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "example": "Favaloro"
+                  },
+                  "specialties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "Cardiology"
+                    ]
+                  },
+                  "isActive": {
+                    "type": "boolean",
+                    "example": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Practitioner updated successfully"
+          },
+          "400": {
+            "description": "Invalid input data"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: requires administrative role"
+          },
+          "404": {
+            "description": "Practitioner not found"
+          },
+          "409": {
+            "description": "Conflict: license number already registered by another practitioner"
+          }
+        }
+      }
+    },
+    "/practitioners/{id}/availability": {
+      "post": {
+        "tags": [
+          "Availability"
+        ],
+        "summary": "Configure practitioner schedule slots and offices",
+        "description": "Allows administrative staff to configure one or multiple schedule availability ranges for a practitioner by day of week and assigned office, validating absence of overlaps.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Practitioner MongoDB ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Schedule"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/Schedule"
+                    }
+                  }
+                ],
+                "required": [
+                  "dayOfWeek",
+                  "startTime",
+                  "endTime",
+                  "office"
+                ],
+                "properties": {
+                  "dayOfWeek": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 6,
+                    "description": "0: Sunday to 6: Saturday",
+                    "example": 1
+                  },
+                  "startTime": {
+                    "type": "string",
+                    "example": "08:00"
+                  },
+                  "endTime": {
+                    "type": "string",
+                    "example": "12:00"
+                  },
+                  "slotDurationMinutes": {
+                    "type": "integer",
+                    "default": 30,
+                    "example": 30
+                  },
+                  "office": {
+                    "type": "string",
+                    "example": "Office 101"
+                  },
+                  "isActive": {
+                    "type": "boolean",
+                    "default": true,
+                    "example": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Schedule availability configured successfully"
+          },
+          "400": {
+            "description": "Invalid input data or invalid time range (startTime >= endTime)"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: requires administrative role"
+          },
+          "404": {
+            "description": "Practitioner not found"
+          },
+          "409": {
+            "description": "Conflict: schedule overlap or office already occupied"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Availability"
+        ],
+        "summary": "Query available appointment slots for a specific practitioner",
+        "description": "Calculates and returns available consultation slots for the practitioner specified in path on a given date.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Practitioner MongoDB ID"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Date in YYYY-MM-DD format"
+          },
+          {
+            "name": "office",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional filter by office"
+          },
+          {
+            "name": "specialty",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional filter by specialty"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Available consultation slots retrieved successfully"
+          },
+          "400": {
+            "description": "Invalid parameters or inactive practitioner"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access"
+          },
+          "404": {
+            "description": "Practitioner not found"
+          }
+        }
+      }
+    },
+    "/availability": {
+      "get": {
+        "tags": [
+          "Availability"
+        ],
+        "summary": "Calculate and retrieve available appointment slots",
+        "description": "Calculates and returns free consultation slots for a practitioner on a specific date, discounting already booked appointments.",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Practitioner MongoDB ID"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Date in YYYY-MM-DD format (e.g. 2026-11-02)"
+          },
+          {
+            "name": "office",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional filter by office"
+          },
+          {
+            "name": "specialty",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional filter by specialty"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Available appointment slots retrieved successfully"
+          },
+          "400": {
+            "description": "Invalid query parameters"
+          },
+          "404": {
+            "description": "Practitioner not found"
+          }
+        }
+      }
+    },
+    "/appointments": {
+      "post": {
+        "tags": [
+          "Appointments"
+        ],
+        "summary": "Atomic medical appointment booking",
+        "description": "Books a medical appointment with atomic concurrency control via partial unique index in MongoDB (preventing double booking). Dispatches a non-blocking FCM push notification to the patient only when booked on their behalf by an admin (self-bookings by the patient do not trigger redundant push confirmations).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "practitionerId",
+                  "date",
+                  "startTime",
+                  "endTime"
+                ],
+                "properties": {
+                  "patientId": {
+                    "type": "string",
+                    "description": "Required for admin; ignored and resolved from token for patient",
+                    "example": "65b0c79f12ab34cd56ef7890"
+                  },
+                  "practitionerId": {
+                    "type": "string",
+                    "example": "65b0c79f12ab34cd56ef7891"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2026-11-09"
+                  },
+                  "startTime": {
+                    "type": "string",
+                    "example": "08:00"
+                  },
+                  "endTime": {
+                    "type": "string",
+                    "example": "08:30"
+                  },
+                  "specialty": {
+                    "type": "string",
+                    "example": "Cardiology"
+                  },
+                  "office": {
+                    "type": "string",
+                    "example": "Office 101"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Medical appointment booked successfully"
+          },
+          "400": {
+            "description": "Invalid input data"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access"
+          },
+          "404": {
+            "description": "Practitioner or patient not found"
+          },
+          "409": {
+            "description": "Conflict: the selected time slot is already booked by another patient"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Appointments"
+        ],
+        "summary": "Global operational appointment grid (Admin)",
+        "description": "Returns the global operational grid of appointments with filters by date, practitioner, patient, status, and pagination.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Filter by specific date (YYYY-MM-DD)"
+          },
+          {
+            "name": "practitionerId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by practitioner"
+          },
+          {
+            "name": "patientId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by patient"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "booked",
+                "cancelled",
+                "attended"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operational appointment grid retrieved successfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: requires administrative role"
+          }
+        }
+      }
+    },
+    "/appointments/my": {
+      "get": {
+        "tags": [
+          "Appointments"
+        ],
+        "summary": "Get authenticated patient's appointments",
+        "description": "Returns appointments belonging to the session patient, resolving identity from the JWT token to prevent insecure direct object references (IDOR).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "booked",
+                "cancelled",
+                "attended"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Personal appointment list retrieved successfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: exclusive to patient role"
+          }
+        }
+      }
+    },
+    "/appointments/{id}/cancel": {
+      "patch": {
+        "tags": [
+          "Appointments"
+        ],
+        "summary": "Formal medical appointment cancellation",
+        "description": "Cancels an appointment (allowed for the owning patient, the assigned practitioner, or admin), immediately releasing the slot for availability recalculation and triggering a non-blocking FCM push notification to the patient only when cancelled by a third party (practitioner or admin).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Appointment MongoDB ID"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cancellationReason": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "Practitioner unavailable due to medical emergency"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Medical appointment cancelled successfully"
+          },
+          "400": {
+            "description": "Appointment already cancelled or attended previously"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: cannot cancel an appointment belonging to another patient or practitioner"
+          },
+          "404": {
+            "description": "Medical appointment not found"
+          }
+        }
+      }
+    },
+    "/appointments/{id}": {
+      "patch": {
+        "tags": [
+          "Appointments"
+        ],
+        "summary": "Administrative appointment rescheduling",
+        "description": "Allows administrative staff to update date, time, practitioner, office, specialty, or status of an appointment, dispatching a non-blocking FCM push notification to the patient.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Appointment MongoDB ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "example": "2026-11-10"
+                  },
+                  "startTime": {
+                    "type": "string",
+                    "example": "10:00"
+                  },
+                  "endTime": {
+                    "type": "string",
+                    "example": "10:30"
+                  },
+                  "practitionerId": {
+                    "type": "string",
+                    "example": "65b0c79f12ab34cd56ef7891"
+                  },
+                  "office": {
+                    "type": "string",
+                    "example": "Office 102"
+                  },
+                  "specialty": {
+                    "type": "string",
+                    "example": "Cardiology"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "booked",
+                      "cancelled",
+                      "attended"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Medical appointment updated successfully"
+          },
+          "400": {
+            "description": "Invalid input data"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: requires administrative role"
+          },
+          "404": {
+            "description": "Medical appointment not found"
+          },
+          "409": {
+            "description": "Conflict: the newly selected slot is already occupied"
+          }
+        }
+      }
+    },
+    "/patients/me/medical-history": {
+      "get": {
+        "tags": [
+          "Patients",
+          "Medical History"
+        ],
+        "summary": "Read-only personal medical history viewer",
+        "description": "Delivers demographic record, clinical encounters, categorized diagnoses, and past prescriptions to the authenticated patient in strict read-only mode, resolving identity from JWT token (IDOR prevention).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Personal medical history retrieved successfully in read-only mode"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: exclusive to patient role; mutations strictly prohibited"
+          },
+          "404": {
+            "description": "Patient profile not found"
+          }
+        }
+      }
+    },
+    "/encounters": {
+      "post": {
+        "tags": [
+          "Encounters",
+          "Medical History"
+        ],
+        "summary": "Create and record clinical encounter",
+        "description": "Creates a new clinical encounter for a patient and, if linked to an appointment, automatically transitions appointment status to attended. Exclusive to practitioner role.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "patientId",
+                  "reasonForVisit"
+                ],
+                "properties": {
+                  "appointmentId": {
+                    "type": "string",
+                    "description": "Associated appointment ID (optional for walk-in care)",
+                    "example": "65b0c79f12ab34cd56ef7892"
+                  },
+                  "patientId": {
+                    "type": "string",
+                    "description": "Patient MongoDB ID",
+                    "example": "65b0c79f12ab34cd56ef7890"
+                  },
+                  "practitionerId": {
+                    "type": "string",
+                    "description": "Practitioner MongoDB ID (optional, defaults to JWT identity)",
+                    "example": "65b0c79f12ab34cd56ef7891"
+                  },
+                  "reasonForVisit": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500,
+                    "example": "Follow-up consultation for arterial hypertension"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Clinical encounter recorded successfully and appointment updated to attended"
+          },
+          "400": {
+            "description": "Invalid input data or associated appointment is cancelled"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: exclusive to practitioner role"
+          },
+          "404": {
+            "description": "Patient, practitioner, or appointment not found"
+          },
+          "409": {
+            "description": "Conflict: the associated appointment was already attended previously"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Encounters",
+          "Medical History"
+        ],
+        "summary": "List clinical encounters",
+        "description": "Lists clinical encounters filtered by patient, practitioner, or date with pagination support. Exclusive to practitioner role.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by patient ID"
+          },
+          {
+            "name": "practitionerId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter by practitioner ID"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Filter by date (YYYY-MM-DD)"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "description": "Page number"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            },
+            "description": "Number of records per page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Clinical encounter list retrieved successfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: exclusive to practitioner role"
+          }
+        }
+      }
+    },
+    "/encounters/{id}/vitals": {
+      "post": {
+        "tags": [
+          "Encounters",
+          "Medical History"
+        ],
+        "summary": "Record vital signs in clinical encounter",
+        "description": "Atomically embeds the FormVitals subdocument (systolic/diastolic blood pressure, weight, and temperature), validating strict physiological ranges and clinical consistency (systolic BP > diastolic BP).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Clinical encounter MongoDB ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormVitals"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vital signs recorded successfully"
+          },
+          "400": {
+            "description": "Parameters outside physiological range or blood pressure inconsistency"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: exclusive to practitioner role"
+          },
+          "404": {
+            "description": "Clinical encounter not found"
+          }
+        }
+      }
+    },
+    "/encounters/{id}/soap": {
+      "post": {
+        "tags": [
+          "Encounters",
+          "Medical History"
+        ],
+        "summary": "Record structured SOAP clinical progress note",
+        "description": "Atomically embeds the FormSoap subdocument (Subjective, Objective, Assessment, and therapeutic Plan) within the clinical encounter and triggers a non-blocking, privacy-safe (Laws 25.326 & 26.529) FCM notification to the patient, coalesced per encounter.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Clinical encounter MongoDB ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormSoap"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SOAP clinical progress note recorded successfully"
+          },
+          "400": {
+            "description": "Incomplete or invalid SOAP fields"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: exclusive to practitioner role"
+          },
+          "404": {
+            "description": "Clinical encounter not found"
+          }
+        }
+      }
+    },
+    "/patients/{id}/medical-problems": {
+      "post": {
+        "tags": [
+          "Medical Problems",
+          "Medical History"
+        ],
+        "summary": "Record and categorize diagnoses or medical problems",
+        "description": "Allows healthcare practitioners to record and categorize a clinical condition (acute, chronic, or history) associated with a patient and optionally linked to an encounter. Triggers a non-blocking, privacy-safe (Laws 25.326 & 26.529) FCM notification to the patient unless already coalesced for the same encounter.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Patient MongoDB ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "category"
+                ],
+                "properties": {
+                  "encounterId": {
+                    "type": "string",
+                    "description": "Optional origin clinical encounter ID",
+                    "example": "65b0c79f12ab34cd56ef7899"
+                  },
+                  "practitionerId": {
+                    "type": "string",
+                    "description": "Optional practitioner ID (defaults to JWT identity)",
+                    "example": "65b0c79f12ab34cd56ef7891"
+                  },
+                  "title": {
+                    "type": "string",
+                    "example": "Primary Arterial Hypertension"
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "acute",
+                      "chronic",
+                      "history"
+                    ],
+                    "example": "chronic"
+                  },
+                  "diagnosisDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "isActive": {
+                    "type": "boolean",
+                    "default": true,
+                    "example": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Medical problem recorded successfully"
+          },
+          "400": {
+            "description": "Invalid input data or disallowed category"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: exclusive to practitioner role"
+          },
+          "404": {
+            "description": "Patient or clinical encounter not found"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Medical Problems",
+          "Medical History"
+        ],
+        "summary": "Historical list of patient medical problems",
+        "description": "Returns active and inactive patient diagnoses with filter support by category and status. IDOR protected for patient role users.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Patient MongoDB ID"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "acute",
+                "chronic",
+                "history"
+              ]
+            }
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Medical problem list retrieved successfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden access: unauthorized role or IDOR attempt on another patient"
+          },
+          "404": {
+            "description": "Patient not found"
+          }
+        }
+      }
+    },
+    "/notifications/fcm-token": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Register or refresh FCM device token",
+        "description": "Associates a Firebase Cloud Messaging (FCM) device token with the authenticated user session and detaches it from any previous account on the same device.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 4096,
+                    "example": "dX9k2fExampleFcmToken1234567890"
+                  },
+                  "device": {
+                    "type": "string",
+                    "enum": [
+                      "android",
+                      "ios",
+                      "web",
+                      "unknown"
+                    ],
+                    "default": "unknown",
+                    "example": "android"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "FCM device token registered successfully"
+          },
+          "400": {
+            "description": "Invalid input data"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "User not found or inactive"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Unregister FCM device token",
+        "description": "Removes an FCM device token from the authenticated user upon logout or device detachment.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "example": "dX9k2fExampleFcmToken1234567890"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "FCM device token unregistered successfully"
+          },
+          "400": {
+            "description": "Invalid input data"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      }
+    }
+  }
+}
