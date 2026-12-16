@@ -1,4 +1,4 @@
-# Operations & Incident Runbook
+# Operational Runbook — Clínica Vitalis Backend API
 
 **Service:** `clinica-vitalis-api` (Node.js 20+ / Express 4 / MongoDB 7.0 / Firebase Admin SDK)
 **Target Topologies:**
@@ -85,7 +85,7 @@ Logs are written synchronously to **`stdout` / `stderr`** (captured by `journalc
 
 ## 4. Incident Playbooks
 
-### Playbook A: Process Fails Immediately on Startup (`exit code 1`)
+### Playbook 1: Process Fails Immediately on Startup (`exit code 1`)
 
 - **Symptom:** Service exits right after launch with `[Config Error] Invalid environment variables:`.
 - **Common Causes:**
@@ -94,7 +94,7 @@ Logs are written synchronously to **`stdout` / `stderr`** (captured by `journalc
   3. Invalid `TRUST_PROXY` token (must be `false`, `true`, integer hop count, `loopback`/`linklocal`/`uniquelocal`, or valid IP/CIDR).
 - **Resolution:** Fix `.env` / environment injection, validate with the pre-flight command in Section 2, and restart service.
 
-### Playbook B: API Up (`/health` 200) but DB Status is `disconnected`
+### Playbook 2: API Up (`/health` 200) but DB Status is `disconnected`
 
 - **Symptom:** `/api/v1/health` shows `database.status: "disconnected"`; logs show `[Database] Scheduling initial MongoDB reconnect attempt #N`.
 - **Diagnosis:**
@@ -103,7 +103,7 @@ Logs are written synchronously to **`stdout` / `stderr`** (captured by `journalc
   3. Confirm `MONGODB_URI` matches the Replica Set name (`?replicaSet=rs0`) and primary/secondary hosts.
 - **Resolution:** Once MongoDB or `rs.initiate()` recovers, `createDBReconnectManager` automatically reconnects within ≤30s without restarting the Node.js process.
 
-### Playbook C: Intermittent `502 Bad Gateway` from AWS ALB
+### Playbook 3: Intermittent `502 Bad Gateway` from AWS ALB
 
 - **Symptom:** ALB access logs show `ELB 502` while Node.js process shows no crash.
 - **Diagnosis:**
@@ -111,7 +111,7 @@ Logs are written synchronously to **`stdout` / `stderr`** (captured by `journalc
   2. Inspect memory/CPU exhaustion or uncaught synchronous blocks delaying `/health` beyond ALB health check timeout (`5s`).
 - **Resolution:** Align ALB idle timeout `<= 60s` (or raise `server.keepAliveTimeout`), verify `GET /health` latency `< 50ms`.
 
-### Playbook D: `403 CORS` Rejections or Wrong Client IP / Rate-Limit Collisions
+### Playbook 4: `403 CORS` Rejections or Wrong Client IP / Rate-Limit Collisions
 
 - **Symptom:** Legitimate web clients get `403 Origin not allowed by CORS policy`, or all users share the ALB's private IP in `req.ip` (causing shared `429` auth rate limits).
 - **Diagnosis & Resolution:**
@@ -119,7 +119,7 @@ Logs are written synchronously to **`stdout` / `stderr`** (captured by `journalc
   2. Check `TRUST_PROXY`: set `TRUST_PROXY=1` when directly behind AWS ALB, or `TRUST_PROXY=2` behind CloudFront + ALB, or restrict to VPC ALB subnet CIDRs (`10.0.1.0/24,10.0.2.0/24`).
   3. Reload the service so `env.js` and `app.set('trust proxy', ...)` take effect.
 
-### Playbook E: Push Notifications Not Arriving (FCM)
+### Playbook 5: Push Notifications Not Arriving (FCM)
 
 - **Symptom:** Appointments and SOAP notes return `200`/`201`, but mobile devices receive no push alerts.
 - **Diagnosis:**

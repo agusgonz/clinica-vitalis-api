@@ -1,4 +1,4 @@
-# System Architecture & Architectural Decision Records (ADRs)
+# Backend Architecture & Engineering Decisions — Clínica Vitalis
 
 This document describes the software architecture, domain boundaries, data persistence model, security controls, and key engineering trade-offs of the **Clínica Vitalis Backend REST API**.
 

@@ -1,6 +1,6 @@
 # Remote Seed via Postman (HTTP)
 
-> **Local development shortcut:** For local or Docker setups you can populate the full demo dataset directly from CLI using `npm run seed:demo` (or `make seed-demo`). Use this Postman collection when seeding a **remote/AWS-deployed** instance strictly over HTTP REST endpoints.
+> **Nota sobre seeding local vs. remoto:** Para entornos locales o Docker podés poblar datos demo directamente por CLI con `npm run seed:demo` (que crea usuarios `@vitalis.example` con contraseña `DemoPass123!`). Usá esta colección de Postman para poblar instancias **remotas/AWS** estrictamente por HTTP (`@vitalis.com` / `@email.com` con `Password123!`, personalizable mediante variables del Environment).
 
 Permite ejecutar desde **Postman** un seed idempotente contra el backend desplegado en AWS (o en local) usando únicamente los endpoints REST de la API.
 

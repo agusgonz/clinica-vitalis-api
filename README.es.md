@@ -1,7 +1,8 @@
-[🇬🇧 English](./README.md) | 🇪🇸 Español
+**Language:** [English](README.md) | **Español**
 
 # Clínica Vitalis — API Backend de Gestión Clínica e Historia Clínica Electrónica
 
+[![CI](https://github.com/agusgonz/clinica-vitalis-api/actions/workflows/ci.yml/badge.svg)](https://github.com/agusgonz/clinica-vitalis-api/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4.21-000000?logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-7.0-47A248?logo=mongodb&logoColor=white)
@@ -53,7 +54,7 @@ Para sondas operativas, playbooks de incidentes y procedimientos de backup/resto
 
 ---
 
-## Inicio Rápido (1–3 Comandos)
+## Inicio Rápido
 
 ### Opción A: Stack Completo con Docker (Recomendada)
 
@@ -132,7 +133,7 @@ Prefijo base `/api/v1` (32 endpoints REST verificados contra [src/docs/swagger.j
 
 ---
 
-## Testing y Calidad de Código
+## Testing y CI/CD
 
 Las pruebas corren en serie (`maxWorkers: 1`) sobre una base aislada `*_test` forzada por `tests/setup/env.setup.js`.
 
@@ -168,12 +169,24 @@ El pipeline de CI en [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) va
 
 ---
 
-## Documentación Adicional
+## Índice de Documentación
 
-- **[Arquitectura y Decisiones de Diseño (ADRs)](./docs/ARCHITECTURE.md)**
-- **[Runbook Operativo y Playbooks](./docs/RUNBOOK.md)**
-- **[Guía de Seeding Remoto con Postman](./postman/README.md)**
+| Documento | Descripción |
+| :--- | :--- |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Arquitectura modular en capas, máquina de estados, ADRs (`ADR-001`–`ADR-007`) y controles de seguridad. |
+| [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Sondas de salud, política de redacción PHI, playbooks de incidentes y respaldos MongoDB. |
+| [`postman/README.md`](postman/README.md) | Guía de seeding idempotente vía HTTP con Postman para despliegues remotos/AWS. |
+
+### Repositorios Relacionados
+
+| Componente | Repositorio | Stack |
+| :--- | :--- | :--- |
+| **App Cliente** | [`agusgonz/clinica-vitalis-front`](https://github.com/agusgonz/clinica-vitalis-front) | Flutter, Material 3, SQLite + AES-256, FCM |
+| **API Backend REST (Este Repo)** | [`agusgonz/clinica-vitalis-api`](https://github.com/agusgonz/clinica-vitalis-api) | Node.js, Express 4, MongoDB 7, Zod, JWT |
+| **Infraestructura AWS** | [`agusgonz/clinica-vitalis-tf`](https://github.com/agusgonz/clinica-vitalis-tf) | Terraform, Packer Golden AMIs, VPC Multi-AZ, ALB |
 
 ---
 
-© 2026 agusgonz — Todos los derechos reservados. Publicado únicamente para revisión de portafolio; no se autoriza su copia, modificación ni redistribución sin consentimiento expreso.
+## Licencia y Uso
+
+© 2026 agusgonz — All rights reserved. Published for portfolio review only; no permission is granted to copy, modify, or redistribute without explicit authorization.
